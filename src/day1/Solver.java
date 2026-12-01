@@ -3,10 +3,14 @@ package day1;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
+enum order{
+    MAX,
+    MIN
+}
 
 public class Solver {
     String fileName = "C:\\Users\\teddy\\Documents\\GitHub\\AdventOfCode2026\\src\\day1\\input.txt" ;
@@ -15,42 +19,28 @@ public class Solver {
     public Solver() throws IOException {
     }
 
-    private Integer getAndDeleteMaxValue(Map<String, Integer> map) {
-        String value = Collections.max(map.entrySet(), Map.Entry.comparingByValue()).getKey();
-        map.remove(value);
-        return Integer.parseInt(value);
 
+    private List<Integer> getN(List<Integer> list, Integer n, order minMax){
+        return list.stream().collect(Collectors.groupingBy(i -> i, Collectors.counting()))
+                .entrySet().stream()
+                .sorted(minMax == order.MIN? Map.Entry.comparingByValue() : Collections.reverseOrder(Map.Entry.comparingByValue()))
+                .map(Map.Entry::getKey)
+                .limit(n)
+                .collect(Collectors.toList());
     }
 
-    private Integer getAndDeleteMinValue(Map<String, Integer> map) {
-        String value = Collections.min(map.entrySet(), Map.Entry.comparingByValue()).getKey();
-        map.remove(value);
-        return Integer.parseInt(value);
-
-    }
 
     public void solve(){
-        Map<String,Integer> solutionMap = new HashMap<>();
+        List<Integer> solutionList = new ArrayList<>();
+        stream.forEachOrdered(el -> solutionList.add(Integer.parseInt(el)));
 
-        stream.forEach(
-                line -> {
-                    line = line.strip();
-                    if(line.isEmpty()){
-                        return;
-                    }
-                    if(solutionMap.containsKey(line)){
-                        solutionMap.put(line,solutionMap.get(line)+1);
-                    }else{
-                        solutionMap.put(line,1);
-                    }
-                }
+        System.out.println(
+                STR."Part one: \{getN(solutionList, 3, order.MAX).stream().reduce(1, (x, y) -> x * y)}"
         );
 
-        Integer solution = getAndDeleteMaxValue(solutionMap) * getAndDeleteMaxValue(solutionMap) * getAndDeleteMaxValue(solutionMap);
-        System.out.println(solution);
-
-        solution = getAndDeleteMinValue(solutionMap) * getAndDeleteMinValue(solutionMap) * getAndDeleteMinValue(solutionMap);
-        System.out.println(solution);
+        System.out.println(
+                STR."Part two: \{getN(solutionList, 3, order.MIN).stream().reduce(1, (x, y) -> x * y)}"
+        );
     }
 
 }
