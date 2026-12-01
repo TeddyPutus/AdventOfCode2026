@@ -17,13 +17,19 @@ public class Solver {
 
     private Integer getAndDeleteMaxValue(Map<String, Integer> map) {
         String value = Collections.max(map.entrySet(), Map.Entry.comparingByValue()).getKey();
-        System.out.println(value);
         map.remove(value);
         return Integer.parseInt(value);
 
     }
 
-    public Integer solve(){
+    private Integer getAndDeleteMinValue(Map<String, Integer> map) {
+        String value = Collections.min(map.entrySet(), Map.Entry.comparingByValue()).getKey();
+        map.remove(value);
+        return Integer.parseInt(value);
+
+    }
+
+    public void solve(){
         Map<String,Integer> solutionMap = new HashMap<>();
 
         stream.forEach(
@@ -42,7 +48,9 @@ public class Solver {
 
         Integer solution = getAndDeleteMaxValue(solutionMap) * getAndDeleteMaxValue(solutionMap) * getAndDeleteMaxValue(solutionMap);
         System.out.println(solution);
-        return solution;
+
+        solution = getAndDeleteMinValue(solutionMap) * getAndDeleteMinValue(solutionMap) * getAndDeleteMinValue(solutionMap);
+        System.out.println(solution);
     }
 
 }
