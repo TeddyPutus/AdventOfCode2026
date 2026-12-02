@@ -1,5 +1,7 @@
 package day1;
 
+import common.Solver;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -12,13 +14,16 @@ enum order{
     MIN
 }
 
-public class Solver {
+public class DayOne extends Solver {
     String fileName = "C:\\Users\\teddy\\Documents\\GitHub\\AdventOfCode2026\\src\\day1\\input.txt" ;
     Stream<String> stream = Files.lines(Paths.get(fileName));
 
-    public Solver() throws IOException {
+    public DayOne() throws IOException {
     }
 
+    public String getName() {
+        return "Day one";
+    }
 
     private List<Integer> getN(List<Integer> list, Integer n, order minMax){
         return list.stream().collect(Collectors.groupingBy(i -> i, Collectors.counting()))

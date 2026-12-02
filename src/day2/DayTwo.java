@@ -1,5 +1,7 @@
 package day2;
 
+import common.Solver;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -31,16 +33,15 @@ class Waypoint{
 
 
 
-public class Solver {
+public class DayTwo extends Solver {
     private final Waypoint startPoint;
     private Waypoint currentPoint;
-    // path is ALWAYS a repeating pattern of ROYGBV
-    // input is list of next waypoint to go to.
+    String name = "Day two";
     String fileName = "C:\\Users\\teddy\\Documents\\GitHub\\AdventOfCode2026\\src\\day2\\input.txt" ;
     Stream<String> directions = Files.lines(Paths.get(fileName));
 
 
-    public Solver() throws IOException {
+    public DayTwo() throws IOException {
         this.startPoint = new Waypoint('r');
         this.currentPoint = this.startPoint;
 
@@ -58,7 +59,11 @@ public class Solver {
         v.setNext(startPoint);
     }
 
-    public void solve() throws IOException {
+    public String getName() {
+        return "Day two";
+    }
+
+    public void solve() {
         AtomicReference<Integer> stepsTaken = new AtomicReference<>(0);
 
         partOne(stepsTaken);
@@ -67,26 +72,29 @@ public class Solver {
 
     }
 
-    private void partTwo(AtomicReference<Integer> stepsTaken) throws IOException {
+    private void partTwo(AtomicReference<Integer> stepsTaken) {
         stepsTaken.set(0);
         this.currentPoint = this.startPoint;
 
-        char[] directions = Files.readString(Paths.get(fileName))
-                .replaceAll("\\s+", "")
-                .toCharArray();
+        try{
+            char[] directions = Files.readString(Paths.get(fileName))
+                    .replaceAll("\\s+", "")
+                    .toCharArray();
+            directions = sortCustom(directions, "rvbgyo");
 
-        directions = sortCustom(directions, "rvbgyo");
+            calculateStepsTaken(directions, stepsTaken);
 
-        calculateStepsTaken(directions, stepsTaken);
-
-        System.out.println("Part one: " + stepsTaken.get());
+            System.out.println("Part two: " + stepsTaken.get());
+        }catch(Exception e){
+            return;
+        }
     }
 
     private void partOne(AtomicReference<Integer> stepsTaken) {
         directions.forEach(d -> {
             calculateStepsTaken(d.toCharArray(), stepsTaken);
         });
-        System.out.println("Part two: " + stepsTaken.get());
+        System.out.println("Part one: " + stepsTaken.get());
     }
 
     private void calculateStepsTaken(char[] d, AtomicReference<Integer> stepsTaken) {
