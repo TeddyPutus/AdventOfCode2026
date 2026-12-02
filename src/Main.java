@@ -11,5 +11,7 @@ public class Main {
 
         System.out.println("Day 2");
         new day2.Solver().solve();
+        System.out.println("Day 2, part 2");
+        new day2.Solver().solvePartTwo();
     }
 }

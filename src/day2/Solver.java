@@ -3,6 +3,7 @@ package day2;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
@@ -76,5 +77,48 @@ public class Solver {
         }
         });
 
+    }
+
+    public static void sortCustom(char[] chars, String customOrder) {
+        int[] count = new int[256];
+        for (char c : chars) {
+            count[c]++;
+        }
+
+        int index = 0;
+        for (char c : customOrder.toCharArray()) {
+            while (count[c] > 0) {
+                chars[index++] = c;
+                count[c]--;
+            }
+        }
+    }
+
+    public void solvePartTwo() throws IOException {
+        this.currentPoint = this.startPoint;
+
+        char[] directions = Files.readString(Paths.get(fileName))
+                .replaceAll("\\s+", "")
+                .toCharArray();
+
+        sortCustom(directions, "rvbgyo");
+
+        System.out.println(directions);
+
+        AtomicReference<Integer> stepsTaken = new AtomicReference<>(0);
+
+        for (Character direction: directions){
+            System.out.println("Direction is: " + direction);
+            //always take at least one step
+            stepsTaken.getAndSet(stepsTaken.get() + 1);
+            this.currentPoint = this.currentPoint.getNext();
+
+
+            while(!this.currentPoint.isMatch(direction)){
+                stepsTaken.getAndSet(stepsTaken.get() + 1);
+                this.currentPoint = this.currentPoint.getNext();
+            }
+            System.out.println("Steps taken: " + stepsTaken.get());
+        }
     }
 }
