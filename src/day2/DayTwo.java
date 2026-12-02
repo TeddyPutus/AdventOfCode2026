@@ -64,51 +64,39 @@ public class DayTwo extends Solver {
     }
 
     public void solve() {
-        AtomicReference<Integer> stepsTaken = new AtomicReference<>(0);
-
-        partOne(stepsTaken);
-
-        partTwo(stepsTaken);
-
+        partOne();
+        partTwo();
     }
 
-    private void partTwo(AtomicReference<Integer> stepsTaken) {
-        stepsTaken.set(0);
-        this.currentPoint = this.startPoint;
-
+    private char[] getCharArray() {
         try{
-            char[] directions = Files.readString(Paths.get(fileName))
+            return Files.readString(Paths.get(fileName))
                     .replaceAll("\\s+", "")
                     .toCharArray();
-            directions = sortCustom(directions, "rvbgyo");
-
-            calculateStepsTaken(directions, stepsTaken);
-
-            System.out.println("Part two: " + stepsTaken.get());
-        }catch(Exception e){
-            return;
+        }
+        catch(Exception e){
+                return new char[0];
         }
     }
 
-    private void partOne(AtomicReference<Integer> stepsTaken) {
-        directions.forEach(d -> {
-            calculateStepsTaken(d.toCharArray(), stepsTaken);
-        });
-        System.out.println("Part one: " + stepsTaken.get());
+    private void partTwo() {
+        this.currentPoint = this.startPoint;
+        System.out.println("Part two: " + calculateStepsTaken(sortCustom(getCharArray(), "rvbgyo")));
     }
 
-    private void calculateStepsTaken(char[] d, AtomicReference<Integer> stepsTaken) {
+    private void partOne() {
+        System.out.println("Part one: " + calculateStepsTaken(getCharArray()));
+    }
+
+    private Integer calculateStepsTaken(char[] d) {
+        AtomicReference<Integer> stepsTaken = new AtomicReference<>(0);
         for (Character direction : d) {
-            //always take at least one step
-            stepsTaken.getAndSet(stepsTaken.get() + 1);
-            this.currentPoint = this.currentPoint.getNext();
-
-
-            while (!this.currentPoint.isMatch(direction)) {
+            do {
                 stepsTaken.getAndSet(stepsTaken.get() + 1);
                 this.currentPoint = this.currentPoint.getNext();
-            }
+            } while (!this.currentPoint.isMatch(direction));
         }
+        return stepsTaken.get();
     }
 
     public static char[] sortCustom(char[] chars, String customOrder) {
