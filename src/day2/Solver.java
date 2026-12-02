@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 class Waypoint{
@@ -20,7 +21,6 @@ class Waypoint{
     }
 
     public Boolean isMatch(Character character){
-        System.out.println("Checking " + name + " ->  " + character);
         return name.equals(character);
     }
 
@@ -58,67 +58,62 @@ public class Solver {
         v.setNext(startPoint);
     }
 
-    public void solve(){
+    public void solve() throws IOException {
         AtomicReference<Integer> stepsTaken = new AtomicReference<>(0);
-        directions.forEach(d -> {
 
-        for (Character direction: d.toCharArray()){
-            System.out.println("Direction is: " + direction);
-            //always take at least one step
-            stepsTaken.getAndSet(stepsTaken.get() + 1);
-            this.currentPoint = this.currentPoint.getNext();
+        partOne(stepsTaken);
 
-
-            while(!this.currentPoint.isMatch(direction)){
-                stepsTaken.getAndSet(stepsTaken.get() + 1);
-                this.currentPoint = this.currentPoint.getNext();
-            }
-            System.out.println("Steps taken: " + stepsTaken.get());
-        }
-        });
+        partTwo(stepsTaken);
 
     }
 
-    public static void sortCustom(char[] chars, String customOrder) {
-        int[] count = new int[256];
-        for (char c : chars) {
-            count[c]++;
-        }
-
-        int index = 0;
-        for (char c : customOrder.toCharArray()) {
-            while (count[c] > 0) {
-                chars[index++] = c;
-                count[c]--;
-            }
-        }
-    }
-
-    public void solvePartTwo() throws IOException {
+    private void partTwo(AtomicReference<Integer> stepsTaken) throws IOException {
+        stepsTaken.set(0);
         this.currentPoint = this.startPoint;
 
         char[] directions = Files.readString(Paths.get(fileName))
                 .replaceAll("\\s+", "")
                 .toCharArray();
 
-        sortCustom(directions, "rvbgyo");
+        directions = sortCustom(directions, "rvbgyo");
 
-        System.out.println(directions);
+        calculateStepsTaken(directions, stepsTaken);
 
-        AtomicReference<Integer> stepsTaken = new AtomicReference<>(0);
+        System.out.println("Part one: " + stepsTaken.get());
+    }
 
-        for (Character direction: directions){
-            System.out.println("Direction is: " + direction);
+    private void partOne(AtomicReference<Integer> stepsTaken) {
+        directions.forEach(d -> {
+            calculateStepsTaken(d.toCharArray(), stepsTaken);
+        });
+        System.out.println("Part two: " + stepsTaken.get());
+    }
+
+    private void calculateStepsTaken(char[] d, AtomicReference<Integer> stepsTaken) {
+        for (Character direction : d) {
             //always take at least one step
             stepsTaken.getAndSet(stepsTaken.get() + 1);
             this.currentPoint = this.currentPoint.getNext();
 
 
-            while(!this.currentPoint.isMatch(direction)){
+            while (!this.currentPoint.isMatch(direction)) {
                 stepsTaken.getAndSet(stepsTaken.get() + 1);
                 this.currentPoint = this.currentPoint.getNext();
             }
-            System.out.println("Steps taken: " + stepsTaken.get());
         }
+    }
+
+    public static char[] sortCustom(char[] chars, String customOrder) {
+        ArrayList<Character> charList = new ArrayList<Character>();
+        for (char c : customOrder.toCharArray()) {
+            IntStream.range(0, chars.length).filter(i -> chars[i] == c).forEachOrdered(n -> {
+                charList.add(c);
+            });
+        }
+
+        return charList.stream()
+                .collect(StringBuilder::new, StringBuilder::append, StringBuilder::append)
+                .toString()
+                .toCharArray();
     }
 }
