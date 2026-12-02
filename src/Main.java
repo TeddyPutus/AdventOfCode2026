@@ -8,5 +8,8 @@ public class Main {
         // to see how IntelliJ IDEA suggests fixing it.
         System.out.println("Day 1");
         new day1.Solver().solve();
+
+        System.out.println("Day 2");
+        new day2.Solver().solve();
     }
 }
