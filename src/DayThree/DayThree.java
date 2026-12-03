@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
@@ -54,7 +55,7 @@ class Graph{
 
 public class DayThree extends Solver {
     Path codeSource = Paths.get(DayThree.class.getResource("").toURI());
-    String fileName = String.valueOf(codeSource.resolve("input.txt"));
+    String fileName = String.valueOf(codeSource.resolve("example.txt"));
     Graph graph =  new Graph();
 
     public DayThree() throws URISyntaxException {
@@ -69,22 +70,50 @@ public class DayThree extends Solver {
         }
     }
 
+    private Integer countStraightSquares(List<String> lines, Integer row, Integer col){
+        Integer gridYSize = lines.size();
+        Integer gridXSize = lines.getFirst().length();
+        Integer squareCount = 0;
+
+        Integer vectorLength = 1;
+
+        while(vectorLength + col < gridXSize && vectorLength + row < gridYSize){
+            if(
+                lines.get(row).charAt(col) == '#' &&
+                lines.get(row).charAt(vectorLength + col) == '#' &&
+                lines.get(vectorLength + row).charAt(col) == '#' &&
+                lines.get(vectorLength + row).charAt(vectorLength + col) == '#'
+            ) {
+                System.out.println("square found");
+                squareCount++;
+            }
+            vectorLength++;
+        }
+
+        return squareCount;
+    }
 
     @Override
     public void solve() {
-        Stream<String> stream = getFileContents();
-        AtomicInteger rowCounter = new AtomicInteger(0);
+        List<String> stream = getFileContents().toList();
+        Integer squareCounter = 0;
 
-        stream.map(String::toCharArray).forEachOrdered(chars -> {
-            int row = rowCounter.getAndIncrement();
-            for (int col = 0; col < chars.length; col++) {
-                char ch = chars[col];
+        Integer gridYSize = stream.size();
+        Integer gridXSize = stream.getFirst().length();
 
-                if(ch == '#'){
-                    graph.addPoint(new Point(col, row));
+        for(int row = 0; row < gridYSize; row++){
+            for(int col = 0; col < gridXSize; col++){
+                if(stream.get(row).charAt(col) == '#'){
+                    // check straight
+                    // check diag?
+                    System.out.println("# at " + row + " " + col);
+                    squareCounter+=countStraightSquares(stream, row, col);
+
                 }
             }
-        });
+        }
+
+        System.out.println("Part one: " + squareCounter);
     }
 
     @Override
