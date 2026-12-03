@@ -2,6 +2,7 @@ package Day3;
 
 import common.Solver;
 
+import java.lang.invoke.VarHandle;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -28,24 +29,35 @@ public class DayThree extends Solver {
         }
     }
 
-    public static <T> List<List<T>> getUniqueSetsOf4(List<T> input) {
+    public Integer getUniqueSetsOf4(List<Point> input) {
         // Ensure all input items are unique while preserving order
-        List<T> items = new ArrayList<>(new LinkedHashSet<>(input));
-        List<List<T>> results = new ArrayList<>();
+        List<Point> items = new ArrayList<>(new LinkedHashSet<>(input));
         int n = items.size();
+        AtomicReference<Integer> squareCount = new AtomicReference<>(0);
 
         for (int i = 0; i < n - 3; i++) {
             for (int j = i + 1; j < n - 2; j++) {
                 for (int k = j + 1; k < n - 1; k++) {
                     for (int l = k + 1; l < n; l++) {
-                        results.add(Arrays.asList(
-                                items.get(i), items.get(j), items.get(k), items.get(l)
+                        List<Double> vectors = new ArrayList<>(List.of(
+                                getLength(items.get(i), items.get(j)),
+                                getLength(items.get(i), items.get(k)),
+                                getLength(items.get(i), items.get(l)),
+                                getLength(items.get(j), items.get(k)),
+                                getLength(items.get(j), items.get(l)),
+                                getLength(items.get(k), items.get(l))
                         ));
+                        vectors.sort(Double::compareTo);
+                        if(Collections.frequency(vectors, vectors.getFirst()) == 4 && Collections.frequency(vectors, vectors.getLast()) == 2){
+
+                            squareCount.getAndSet(squareCount.get() + 1);
+                        }
+
                     }
                 }
             }
         }
-        return results;
+        return squareCount.get();
     }
 
     private Double getLength(Point p1, Point p2){
@@ -66,23 +78,7 @@ public class DayThree extends Solver {
             }
         }
 
-        List<List<Point>> results = getUniqueSetsOf4(points);
-
-        results.forEach(result->{
-           List<Double> vectors = new ArrayList<>(List.of(
-                   getLength(result.get(0), result.get(1)),
-                   getLength(result.get(0), result.get(2)),
-                   getLength(result.get(0), result.get(3)),
-                   getLength(result.get(1), result.get(2)),
-                   getLength(result.get(1), result.get(3)),
-                   getLength(result.get(2), result.get(3))
-           ));
-           vectors.sort(Double::compareTo);
-           if(Collections.frequency(vectors, vectors.getFirst()) == 4 && Collections.frequency(vectors, vectors.getLast()) == 2){
-               squareCount.getAndSet(squareCount.get() + 1);
-           }
-        });
-        return squareCount.get();
+        return getUniqueSetsOf4(points);
     }
 
     private Integer countStraightSquares(List<String> lines, Integer row, Integer col){
