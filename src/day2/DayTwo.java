@@ -3,7 +3,9 @@ package day2;
 import common.Solver;
 
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
@@ -37,11 +39,10 @@ public class DayTwo extends Solver {
     private final Waypoint startPoint;
     private Waypoint currentPoint;
     String name = "Day two";
-    String fileName = "C:\\Users\\teddy\\Documents\\GitHub\\AdventOfCode2026\\src\\day2\\input.txt" ;
-    Stream<String> directions = Files.lines(Paths.get(fileName));
+    Path codeSource = Paths.get(DayTwo.class.getResource("").toURI());
+    String fileName = String.valueOf(codeSource.resolve("input.txt"));
 
-
-    public DayTwo() throws IOException {
+    public DayTwo() throws IOException, URISyntaxException {
         this.startPoint = new Waypoint('r');
         this.currentPoint = this.startPoint;
 

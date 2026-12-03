@@ -1,9 +1,12 @@
 package day1;
 
 import common.Solver;
+import day2.DayTwo;
 
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -15,10 +18,11 @@ enum order{
 }
 
 public class DayOne extends Solver {
-    String fileName = "C:\\Users\\teddy\\Documents\\GitHub\\AdventOfCode2026\\src\\day1\\input.txt" ;
+    Path codeSource = Paths.get(DayOne.class.getResource("").toURI());
+    String fileName = String.valueOf(codeSource.resolve("input.txt"));
     Stream<String> stream = Files.lines(Paths.get(fileName));
 
-    public DayOne() throws IOException {
+    public DayOne() throws IOException, URISyntaxException {
     }
 
     public String getName() {
