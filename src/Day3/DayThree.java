@@ -1,4 +1,4 @@
-package DayThree;
+package Day3;
 
 import common.Solver;
 

@@ -1,4 +1,4 @@
-import DayThree.DayThree;
+import Day3.DayThree;
 import common.Solver;
 import day1.DayOne;
 import day2.DayTwo;
