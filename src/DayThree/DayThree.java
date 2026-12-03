@@ -55,7 +55,7 @@ class Graph{
 
 public class DayThree extends Solver {
     Path codeSource = Paths.get(DayThree.class.getResource("").toURI());
-    String fileName = String.valueOf(codeSource.resolve("example.txt"));
+    String fileName = String.valueOf(codeSource.resolve("input.txt"));
     Graph graph =  new Graph();
 
     public DayThree() throws URISyntaxException {
